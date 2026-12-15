@@ -62,15 +62,16 @@ run_one() {
 echo "=== ctgrind constant-time analysis (ML-DSA-65) ==="
 fail=0
 run_one ct_negative_control canary || fail=1
-#  ct_sign: exactly SEVEN classified sites (zero in NTT/Decompose/BitUnpack/Pack_Z):
+#  ct_sign: exactly SIX classified sites (zero in NTT/Decompose/BitUnpack/Pack_Z):
 #    1-2. Prepare_Sign_Key / Sign_Mu: SK_Decode range-check flag SK_OK (always True for valid SK)
-#    3-4. SampleInBall: Fisher-Yates shuffle driven by SHAKE256 challenge C_Tilde
-#    5.   Sign_Mu Reject1: FIPS 204 Alg 7 norm check (||z|| or ||r0||) after branchless max
-#    6.   Sign_Mu Reject2: FIPS 204 Alg 7 norm/hint check (||c*t0|| or weight(h)) after branchless max
-#    7.   HintBitPack: packs the public hint vector h after acceptance
+#    3.   SampleInBall: rejection bound check (J > I) driven by public SHAKE256 challenge C_Tilde
+#         (index-free constant-time scan eliminated the old 4th site in DSA-M1)
+#    4.   Sign_Mu Reject1: FIPS 204 Alg 7 norm check (||z|| or ||r0||) after branchless max
+#    5.   Sign_Mu Reject2: FIPS 204 Alg 7 norm/hint check (||c*t0|| or weight(h)) after branchless max
+#    6.   HintBitPack: packs the public hint vector h after acceptance
 #  Any higher count is a new secret-dependent branch/index; any lower count means
 #  taint stopped reaching Sign_Mu.
-run_one ct_sign exact 7 || fail=1
+run_one ct_sign exact 6 || fail=1
 
 if [ "$fail" -eq 0 ]; then
   echo "=== ALL ctgrind checks pass ==="

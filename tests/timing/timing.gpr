@@ -1,3 +1,4 @@
+with "config/sparkmldsa_timing_config.gpr";
 with "../../sparkmldsa.gpr";
 
 project Timing is
@@ -20,16 +21,22 @@ project Timing is
                        "dudect_sign.adb");
    end case;
 
+   Arch_Switches := ();
+   case Sparkmldsa_Timing_Config.Alire_Host_Arch is
+      when "x86_64" => Arch_Switches := ("-march=x86-64-v2");
+      when others   => Arch_Switches := ();
+   end case;
+
    package Compiler is
       for Default_Switches ("Ada") use
-        ("-O2", "-g", "-gnatp", "-gnat2022", "-fno-tree-vrp", "-march=x86-64-v2");
+        ("-O2", "-g", "-gnatp", "-gnat2022", "-fno-tree-vrp") & Arch_Switches;
       case Build_Mode is
          when "ctgrind" =>
             for Default_Switches ("C") use
-              ("-O2", "-g", "-march=x86-64-v2", "-DCTGRIND_REQUIRE_VALGRIND");
+              ("-O2", "-g", "-DCTGRIND_REQUIRE_VALGRIND") & Arch_Switches;
          when "optimize" | "debug" =>
             for Default_Switches ("C") use
-              ("-O2", "-g", "-march=x86-64-v2");
+              ("-O2", "-g") & Arch_Switches;
       end case;
    end Compiler;
 end Timing;
